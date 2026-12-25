@@ -7,6 +7,7 @@ import type {
   TerminalLayoutSnapshot,
   TerminalPaneLayoutNode
 } from '../../../../../../shared/workspace-layout/terminal-tab-types'
+import { dropClosedSurfacesOfListedTabs } from '../../../../../../shared/workspace-layout/terminal-surfaces/terminal-retirement-proof-ledger'
 import { resolveRootlessTerminalLayoutLeafId } from '../../../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 
 export function surfaceKey(tabId: string, leafId: string): string {
@@ -40,6 +41,17 @@ export function latestTerminalRetirementProof(
     }
   }
   return null
+}
+
+/** Host tabs this frame records as closed and does not list. A record settles stale local panes too. */
+export function closedHostTabIds(
+  snapshot: Pick<RuntimeMobileSessionTabsResult, 'closedTerminalSurfaces' | 'tabs'>
+): ReadonlySet<string> {
+  return new Set(
+    dropClosedSurfacesOfListedTabs(snapshot.closedTerminalSurfaces ?? [], snapshot.tabs).map(
+      (closed) => closed.parentTabId
+    )
+  )
 }
 
 export function isRemovedSnapshot(snapshot: RuntimeMobileSessionTabsResult): boolean {
